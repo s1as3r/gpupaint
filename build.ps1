@@ -163,30 +163,6 @@ function Build-ExternalBackends {
     }
 }
 
-function Invoke-SlangShader {
-    param(
-        [string]$Slangc,
-        [string]$SourcePath,
-        [string]$SpvPath,
-        [string]$VsEntry,
-        [string]$FsEntry,
-        [string]$CommonPath
-    )
-    if (Test-Path $SourcePath) {
-        Write-Host "=== compiling shader ($(Split-Path $SourcePath -Leaf) -> $(Split-Path $SpvPath -Leaf)) ==="
-        $EngineShadersDir = Join-Path $EnginePath "shaders"
-        Invoke-Native {
-            & $Slangc "$SourcePath" `
-                -I "$EngineShadersDir" `
-                -o "$SpvPath" `
-                -target spirv `
-                -emit-spirv-directly `
-                -matrix-layout-row-major `
-                -entry $VsEntry -entry $FsEntry
-        }
-    }
-}
-
 function Compile-Shaders {
     $Slangc = Join-Path $VkSdk "Bin\slangc.exe"
     if (-not (Test-Path $Slangc)) {
@@ -194,10 +170,14 @@ function Compile-Shaders {
     }
     $CommonSlang = Join-Path $EnginePath "shaders\v2d_common.slang"
 
-    Invoke-SlangShader -Slangc $Slangc `
-        -SourcePath (Join-Path $Src "src\shaders\brush.slang") `
-        -SpvPath (Join-Path $BuildPath "brush.spv") `
-        -VsEntry "cs_paint" -FsEntry "" -CommonPath ""
+    Write-Host "=== building shader ==="
+    Invoke-Native {
+        & $Slangc (Join-Path $Src "shaders\brush.slang") `
+        -o (Join-Path $BuildPath "brush.spv") `
+        -entry "cs_paint" `
+        -fvk-use-entrypoint-name -matrix-layout-row-major -emit-spirv-directly `
+        -target spirv -profile spirv_1_5
+    }
 }
 
 function Build-Engine {
