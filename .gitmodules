@@ -1,0 +1,15 @@
+[submodule "external/bace"]
+	path = external/bace
+	url = https://github.com/s1as3r/bace
+[submodule "external/cimgui"]
+	path = external/cimgui
+	url = https://github.com/cimgui/cimgui
+[submodule "external/log.c"]
+	path = external/log.c
+	url = https://github.com/rxi/log.c
+[submodule "external/kb"]
+	path = external/kb
+	url = https://github.com/JimmyLefevre/kb
+[submodule "external/tracy"]
+	path = external/tracy
+	url = https://github.com/wolfpld/tracy

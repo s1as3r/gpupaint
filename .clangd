@@ -1,0 +1,16 @@
+CompileFlags:
+  Add: [
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wconversion",
+    "-Wno-initializer-overrides",
+    "-ID:/dev/paint/external/bace/include/",
+    "-ID:/dev/paint/external/cimgui/cimgui/",
+    "-ID:/dev/paint/v2d/include/",
+    "-ID:/dev/paint/external/stb/",
+    "-ID:/dev/paint/external/kb/",
+    "-ID:/dev/paint/external/log.c/src/",
+    "-ID:/dev/paint/external/tracy/public/",
+    "-IC:/VulkanSDK/1.4.357.0/Include/",
+  ]
