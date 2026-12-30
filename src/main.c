@@ -210,7 +210,7 @@ bool paint_create_compute_pipeline(void) {
   Temp scratch = scratch_begin(0, 0);
   Str8 cs_entry = s("cs_paint");
   Str8 slang_path = s("src/shaders/brush.slang");
-  Str8 spv_path = s("build/brush.spv");
+  Str8 spv_path = str8f(scratch.arena, "%sbrush.spv", SDL_GetBasePath());
   log_debug("[paint] loading brush shader");
   log_debug("[paint]\tslang = %s | spv = %s | entry = %s",
             (char *)slang_path.str, (char *)spv_path.str, (char *)cs_entry.str);
