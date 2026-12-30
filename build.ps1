@@ -20,7 +20,6 @@ $CC       = "cl"
 $BuildPath  = [System.IO.Path]::GetFullPath((Join-Path (Get-Location) "build"))
 $Src        = (Resolve-Path "./src/").Path
 $EnginePath = (Resolve-Path "./v2d/").Path
-$Assets     = (Resolve-Path "./assets/").Path
 $ExtPath    = (Resolve-Path "./external/").Path
 
 $ExeName         = "paint.exe"
@@ -173,15 +172,7 @@ function Invoke-SlangShader {
         [string]$FsEntry,
         [string]$CommonPath
     )
-    $need = $CompileShaders -or (-not (Test-Path $SpvPath))
-    if (-not $need -and (Test-Path $SourcePath)) {
-        $spvTime = (Get-Item $SpvPath).LastWriteTimeUtc
-        if ((Get-Item $SourcePath).LastWriteTimeUtc -gt $spvTime -or
-            ($CommonPath -and (Test-Path $CommonPath) -and (Get-Item $CommonPath).LastWriteTimeUtc -gt $spvTime)) {
-            $need = $true
-        }
-    }
-    if ($need -and (Test-Path $SourcePath)) {
+    if (Test-Path $SourcePath) {
         Write-Host "=== compiling shader ($(Split-Path $SourcePath -Leaf) -> $(Split-Path $SpvPath -Leaf)) ==="
         $EngineShadersDir = Join-Path $EnginePath "shaders"
         Invoke-Native {
@@ -203,10 +194,10 @@ function Compile-Shaders {
     }
     $CommonSlang = Join-Path $EnginePath "shaders\v2d_common.slang"
 
-    # Invoke-SlangShader -Slangc $Slangc `
-    #     -SourcePath (Join-Path $Src "boxes\boxes_fx.slang") `
-    #     -SpvPath (Join-Path $BuildPath "boxes_fx.spv") `
-    #     -VsEntry "vs_fullscreen" -FsEntry "fs_boxes_fx" -CommonPath ""
+    Invoke-SlangShader -Slangc $Slangc `
+        -SourcePath (Join-Path $Src "src\shaders\brush.slang") `
+        -SpvPath (Join-Path $BuildPath "brush.spv") `
+        -VsEntry "cs_paint" -FsEntry "" -CommonPath ""
 }
 
 function Build-Engine {
@@ -218,7 +209,7 @@ function Build-Engine {
     $env:BUILD_TYPE = $Config
     try {
         Invoke-Native {
-            & .\build.ps1 -Release:$Release -CompileShaders:$true -EnableTracy:$EnableTracy
+            & .\build.ps1 -Release:$Release -CompileShaders:$CompileShaders -EnableTracy:$EnableTracy
         }
     } finally {
         $env:BUILD_PATH = $oldBPath
@@ -242,8 +233,9 @@ if (-not $NoDeps) {
 if ($RebuildEngine) {
     Build-Engine
 }
-
-Compile-Shaders
+if ($CompileShaders) {
+    Compile-Shaders
+}
 
 Write-Host "=== building $ExeName ($Config) ==="
 $BoxesArgs = $CompFlags + @(
